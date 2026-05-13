@@ -24,3 +24,22 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+
+.ql-container {
+  min-height:200px;
+  border-radius: 12px;
+}
+
+.ql-editor {
+  min-height: 100px;  
+  font-size: 16px;
+  color: #0f172a;
+  background: white;
+  padding: 12px;
+}
+
+/* placeholder spacing fix */
+.ql-editor.ql-blank::before {
+  color: #94a3b8;
+}
