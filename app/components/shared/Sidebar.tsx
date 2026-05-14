@@ -23,6 +23,11 @@ const sidebarItems = [
     href: "/products",
     icon: Package,
   },
+    {
+    title: "Users",
+    href: "/user",
+    icon: Package,
+  },
   {
     title: "Settings",
     href: "/settings",
@@ -37,7 +42,7 @@ export default function Sidebar() {
 
   return (
     <>
-      {/* MOBILE HEADER */}
+
       <header className="lg:hidden fixed top-0 left-0 right-0 z-40 h-14 bg-slate-950 border-b border-slate-800 flex items-center justify-between px-4">
         <h1 className="text-base font-bold text-white">
           Electro Admin
@@ -51,7 +56,7 @@ export default function Sidebar() {
         </button>
       </header>
 
-      {/* OVERLAY */}
+
       {open && (
         <div
           onClick={() => setOpen(false)}
@@ -59,7 +64,7 @@ export default function Sidebar() {
         />
       )}
 
-      {/* SIDEBAR */}
+
       <aside
         className={`
           fixed top-0 left-0 z-50
@@ -73,7 +78,7 @@ export default function Sidebar() {
         `}
       >
         <div className="flex flex-col h-full">
-          {/* LOGO */}
+     
           <div className="h-16 flex items-center justify-between px-5 border-b border-slate-800">
             <div>
               <h1 className="text-xl font-bold text-white">
@@ -93,7 +98,7 @@ export default function Sidebar() {
             </button>
           </div>
 
-          {/* MENU */}
+
           <nav className="flex-1 p-3 overflow-y-auto">
             <ul className="space-y-1">
               {sidebarItems.map((item) => {
@@ -130,7 +135,7 @@ export default function Sidebar() {
             </ul>
           </nav>
 
-          {/* USER */}
+     
           <div className="p-3 border-t border-slate-800">
             <div className="bg-slate-900 rounded-xl p-3 flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold">

@@ -1,5 +1,3 @@
-// app/api/controller/(dashboard)/products/create/controller.product-create.ts
-
 import { validateProduct } from "@/app/api/middleware/(validators)/product.validator";
 import { createProductService } from "@/app/api/service/(dashboard)/products/create/service.product-create";
 import { AppError } from "@/app/lib/errors";
@@ -7,10 +5,7 @@ import { NextResponse } from "next/server";
 
 export const createProductController = async (request: Request) => {
   try {
-
     const formData = await request.formData();
-    
-
     const productData = {
       name: formData.get('name'),
       brand: formData.get('brand'),
@@ -54,8 +49,6 @@ export const createProductController = async (request: Request) => {
     );
     
   } catch (error) {
-    console.error('Product creation error:', error);
-    
     return NextResponse.json(
       {
         success: false,
