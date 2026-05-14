@@ -14,7 +14,7 @@ export const getProductsService = async (query: any) => {
 
   const where: any = {};
 
-  
+
   if (search) {
     where.name = {
       contains: search,
@@ -27,7 +27,7 @@ export const getProductsService = async (query: any) => {
     where.category = category;
   }
 
- 
+
   if (status) {
     where.status = status;
   }
