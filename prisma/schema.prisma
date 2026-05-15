@@ -4,7 +4,7 @@
 // Get a free hosted Postgres database in seconds: `npx create-db`
 
 generator client {
-  provider = "prisma-client"
+  provider = "prisma-client-js"
   output   = "../app/generated/prisma"
 }
 
@@ -13,18 +13,18 @@ datasource db {
 }
 
 model User {
-  id            String   @id @default(cuid())
-  name          String
-  email         String   @unique
-  password      String
-  role          Role     @default(STAFF)
-  phone         String?
-  isVerified    Boolean  @default(false)
-  profileImage  String?
-  lastLogin     DateTime?
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  password     String
+  role         Role      @default(STAFF)
+  phone        String?
+  isVerified   Boolean   @default(false)
+  profileImage String?
+  lastLogin    DateTime?
   sessions     Session[]
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 }
 
 enum Role {
@@ -33,32 +33,120 @@ enum Role {
   STAFF
 }
 
-
 model Session {
-  id            String   @id @default(cuid())
+  id String @id @default(cuid())
 
-  userId        String
-  refreshToken  String
+  userId       String
+  refreshToken String
 
-  expiresAt     DateTime
+  expiresAt DateTime
 
-  createdAt     DateTime @default(now())
+  createdAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Product {
-  id          String   @id @default(cuid())
+  id          String @id @default(cuid())
   name        String
   brand       String
   category    String
   price       Float
   stock       Int
   description String
-  status      String   @default("active")
+  status      String @default("active")
 
-  images      String[]  
+  images String[]
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Staff {
+  id String @id @default(cuid())
+
+  fullName   String
+  employeeId String @unique
+
+  phone          String  @unique
+  alternatePhone String?
+
+  email String? @unique
+
+  gender Gender?
+
+  designation String
+  department  String?
+
+  joiningDate DateTime
+
+  salary Float?
+
+  address String?
+  city    String?
+  state   String?
+  pincode String?
+
+  password String
+
+  aadhaarNumber String? @unique
+  panNumber     String? @unique
+
+  profileImage String?
+
+  status StaffStatus @default(ACTIVE)
+
+  invoices Invoice[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([employeeId])
+  @@index([phone])
+  @@index([designation])
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum StaffStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model Customer {
+  id String @id @default(cuid())
+
+  fullName String
+  phone    String @unique
+
+  email String?
+
+  address String?
+
+  invoices Invoice[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Invoice {
+  id String @id @default(cuid())
+
+  invoiceNumber String @unique
+
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id])
+
+  staffId String
+  staff   Staff  @relation(fields: [staffId], references: [id])
+
+  totalAmount Float
+  gstAmount   Float
+  finalAmount Float
+
+  createdAt DateTime @default(now())
 }

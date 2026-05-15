@@ -42,12 +42,12 @@ export default function DeleteConfirmationModal({
 
                         <div>
                             <h2 className="text-lg font-semibold text-gray-900">
-                                Delete selected products?
+                                Delete selected Data?
                             </h2>
 
                             <p className="mt-2 text-sm leading-6 text-gray-600">
                                 This will permanently delete {count} selected{" "}
-                                product{count === 1 ? "" : "s"}. This action
+                                Data{count === 1 ? "" : "s"}. This action
                                 cannot be undone.
                             </p>
                         </div>

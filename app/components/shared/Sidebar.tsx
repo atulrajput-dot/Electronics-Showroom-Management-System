@@ -10,6 +10,9 @@ import {
   Settings,
   Menu,
   X,
+  User,
+  StarOff,
+  UserCog,
 } from "lucide-react";
 
 const sidebarItems = [
@@ -26,7 +29,12 @@ const sidebarItems = [
     {
     title: "Users",
     href: "/user",
-    icon: Package,
+    icon: User,
+  },
+   {
+    title: "Staff",
+    href: "/staff",
+    icon: UserCog,
   },
   {
     title: "Settings",
