@@ -1,6 +1,7 @@
 import { getStaffRepositories } from "@/app/api/repositories/(dashboard)/staff/get/repositories.getStaffs";
 
-import { Prisma, StaffStatus } from "@/app/generated/prisma";
+import { Prisma } from "@/app/generated/prisma/client";
+import { StaffStatus } from "@/app/generated/prisma/enums";
 
 export interface GetStaffQuery {
     page?: string | null;

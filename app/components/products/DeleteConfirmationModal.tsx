@@ -1,5 +1,4 @@
 "use client";
-
 interface DeleteConfirmationModalProps {
     open: boolean;
     count: number;
@@ -8,7 +7,6 @@ interface DeleteConfirmationModalProps {
     onCancel: () => void;
     onConfirm: () => void;
 }
-
 export default function DeleteConfirmationModal({
     open,
     count,
@@ -44,6 +42,7 @@ export default function DeleteConfirmationModal({
                             <h2 className="text-lg font-semibold text-gray-900">
                                 Delete selected Data?
                             </h2>
+
 
                             <p className="mt-2 text-sm leading-6 text-gray-600">
                                 This will permanently delete {count} selected{" "}
@@ -83,3 +82,4 @@ export default function DeleteConfirmationModal({
         </div>
     );
 }
+

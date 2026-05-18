@@ -269,7 +269,7 @@ export default function StaffPage() {
     );
 
   const handleBulkDelete = () => {
-    if (!selectedStaff.length) return;
+    if (selectedStaff.length===0) return;
     setDeleteError("");
     setIsDeleteModalOpen(true);
   };

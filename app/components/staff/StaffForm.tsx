@@ -1,52 +1,107 @@
 "use client"
 
 import React, { useState } from 'react';
-import axios from 'axios';
+import axios, { AxiosError } from 'axios';
 import toast from 'react-hot-toast';
+import { useRouter } from 'next/navigation';
 
 interface StaffFormProps {
-    mode: "create" | "edit";
-    initialData?: {
-        fullName: string;
-        employeeId?: string;
-        phone: string;
-        alternatePhone: string;
-        email: string;
-        password: string;
-        gender: string;
-        designation: string;
-        department: string;
-        joiningDate: Date;
-        salary: number;
-        address: string;
-        city: string;
-        state: string;
-        pincode: string;
-        aadhaarNumber: string;
-        panNumber: string;
-        profileImage: string;
-        status: string;
-    };
-    onSuccess?: () => void;
-    onError?: (error: string) => void;
+  mode: "create" | "edit";
+
+  initialData?: {
+    id?: string;
+    fullName?: string;
+    employeeId?: string;
+    phone?: string;
+    alternatePhone?: string | null;
+    email?: string | null;
+
+    password?: string;
+
+    gender?: string | null;
+    designation?: string;
+    department?: string | null;
+    joiningDate?: string;
+    salary?: number | null;
+    address?: string | null;
+    city?: string | null;
+    state?: string | null;
+    pincode?: string | null;
+    aadhaarNumber?: string | null;
+    panNumber?: string | null;
+    profileImage?: string | null;
+    status?: string;
+  };
+
+  onSuccess?: () => void;
+  onError?: (error: string) => void;
+}
+
+interface EmployeeData {
+  id?: string;
+  fullName: string;
+  employeeId?: string;
+  phone: string;
+  alternatePhone?: string;
+  email: string;
+  password?: string;
+  gender?: string;
+  designation: string;
+  department?: string;
+  joiningDate: string;
+  salary?: number | string;
+  address?: string;
+  city?: string;
+  state?: string;
+  pincode?: string;
+  aadhaarNumber?: string;
+  panNumber?: string;
+  profileImage?: string;
+  status?: string;
 }
 
 interface FormErrors {
     fullName?: string;
+    employeeId?: string;
     phone?: string;
+    alternatePhone?: string;
     email?: string;
     password?: string;
     designation?: string;
+    joiningDate?: string;
     aadhaarNumber?: string;
     panNumber?: string;
     pincode?: string;
     salary?: string;
 }
 
+interface StaffSubmitData {
+    fullName: string;
+    phone: string;
+    alternatePhone?: string;
+    email: string;
+    password?: string;
+    gender?: string;
+    designation: string;
+    department?: string;
+    joiningDate: string;
+    salary?: number;
+    address?: string;
+    city?: string;
+    state?: string;
+    pincode?: string;
+    aadhaarNumber?: string;
+    panNumber?: string;
+    status?: string;
+}
+
 export default function StaffForm({ mode, initialData, onSuccess, onError }: StaffFormProps) {
+    const router = useRouter();
     const [loading, setLoading] = useState(false);
-    const [formData, setFormData] = useState({
+    const [formData, setFormData] = useState<EmployeeData>({
+        id: initialData?.id,
         fullName: initialData?.fullName || '',
+        employeeId: initialData?.employeeId || '',
         phone: initialData?.phone || '',
         alternatePhone: initialData?.alternatePhone || '',
         email: initialData?.email || '',
@@ -77,6 +132,9 @@ export default function StaffForm({ mode, initialData, onSuccess, onError }: Sta
                 if (!value.trim()) return 'Phone number is required';
                 if (!/^[0-9]{10}$/.test(value)) return 'Enter valid 10-digit mobile number';
                 return '';
+            case 'alternatePhone':
+                if (value && !/^[0-9]{10}$/.test(value)) return 'Enter valid 10-digit alternate number';
+                return '';
             case 'email':
                 if (!value.trim()) return 'Email is required';
                 if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return 'Enter valid email address';
@@ -90,6 +148,7 @@ export default function StaffForm({ mode, initialData, onSuccess, onError }: Sta
                 return '';
             case 'joiningDate':
                 if (!value.trim()) return 'Joining date is required';
+                if (Number.isNaN(Date.parse(value))) return 'Enter valid joining date';
                 return '';
             case 'aadhaarNumber':
                 if (value && !/^[0-9]{12}$/.test(value)) return 'Enter valid 12-digit Aadhaar number';
@@ -109,7 +168,13 @@ export default function StaffForm({ mode, initialData, onSuccess, onError }: Sta
     };
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-        const { name, value } = e.target;
+        const { name } = e.target;
+        const value = name === 'panNumber' ? e.target.value.toUpperCase() : e.target.value;
+
+        if (name === 'employeeId' || (mode === 'edit' && name === 'password')) {
+            return;
+        }
+        
         setFormData(prev => ({ ...prev, [name]: value }));
 
         const error = validateField(name, value);
@@ -133,18 +198,31 @@ export default function StaffForm({ mode, initialData, onSuccess, onError }: Sta
             
             try {
                 // Prepare data for API
-                const submitData = {
-                    ...formData,
-                    salary: formData.salary ? Number(formData.salary) : 0,
+                const submitData: StaffSubmitData = {
+                    fullName: formData.fullName,
+                    phone: formData.phone,
+                    alternatePhone: formData.alternatePhone || undefined,
+                    email: formData.email,
+                    gender: formData.gender || undefined,
+                    designation: formData.designation,
+                    department: formData.department || undefined,
                     joiningDate: formData.joiningDate,
+                    salary: formData.salary ? Number(formData.salary) : undefined,
+                    address: formData.address || undefined,
+                    city: formData.city || undefined,
+                    state: formData.state || undefined,
+                    pincode: formData.pincode || undefined,
+                    aadhaarNumber: formData.aadhaarNumber || undefined,
+                    panNumber: formData.panNumber || undefined,
+                    status: formData.status,
                 };
 
-                let response;
-                if (mode === "create") {
-                    response = await axios.post('/api/v1/staff/create', submitData);
-                } else {
-                    response = await axios.put(`/api/v1/staff/update/${initialData?.employeeId}`, submitData);
-                }
+                const response = mode === "create"
+                    ? await axios.post('/api/v1/staff/create', {
+                        ...submitData,
+                        password: formData.password,
+                    })
+                    : await axios.patch(`/api/v1/staff/edit/${formData.id}`, submitData);
 
                 if (response.data.success) {
                     const successMessage = response.data.message || `Staff ${mode === "create" ? "created" : "updated"} successfully!`;
@@ -156,6 +234,7 @@ export default function StaffForm({ mode, initialData, onSuccess, onError }: Sta
                         if (mode === "create") {
                             setFormData({
                                 fullName: '',
+                                employeeId: '',
                                 phone: '',
                                 alternatePhone: '',
                                 email: '',
@@ -173,6 +252,9 @@ export default function StaffForm({ mode, initialData, onSuccess, onError }: Sta
                                 panNumber: '',
                                 status: 'ACTIVE'
                             });
+                        } else {
+                            // Redirect after successful edit
+                            router.push('/staff');
                         }
                     }
                 } else {
@@ -182,9 +264,20 @@ export default function StaffForm({ mode, initialData, onSuccess, onError }: Sta
                         onError(errorMessage);
                     }
                 }
-            } catch (error: any) {
+            } catch (error) {
                 console.error("Error submitting form:", error);
-                const errorMessage = error.response?.data?.message || "Failed to submit form. Please try again.";
+                const axiosError = error as AxiosError<{ message?: string; errors?: Record<string, string[]> }>;
+                const serverErrors = axiosError.response?.data?.errors;
+                if (serverErrors) {
+                    const nextErrors = Object.fromEntries(
+                        Object.entries(serverErrors).map(([field, messages]) => [
+                            field,
+                            messages?.[0] || "Invalid value",
+                        ])
+                    ) as FormErrors;
+                    setErrors(nextErrors);
+                }
+                const errorMessage = axiosError.response?.data?.message || "Failed to submit form. Please try again.";
                 toast.error(errorMessage);
                 if (onError) {
                     onError(errorMessage);
@@ -297,25 +390,29 @@ export default function StaffForm({ mode, initialData, onSuccess, onError }: Sta
                                         onChange={handleChange}
                                         disabled={loading}
                                         placeholder="Optional"
-                                        className="w-full rounded-lg border border-slate-300 px-4 py-2.5 outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all bg-white text-slate-800 placeholder:text-slate-400 disabled:bg-slate-100 disabled:cursor-not-allowed"
+                                        maxLength={10}
+                                        className={`w-full rounded-lg border ${errors.alternatePhone ? 'border-red-300 focus:ring-red-500' : 'border-slate-300 focus:ring-indigo-500'} px-4 py-2.5 outline-none focus:ring-2 focus:border-transparent transition-all bg-white text-slate-800 placeholder:text-slate-400 disabled:bg-slate-100 disabled:cursor-not-allowed`}
                                     />
+                                    {errors.alternatePhone && <p className="text-red-500 text-xs mt-1">{errors.alternatePhone}</p>}
                                 </div>
 
-                                <div>
-                                    <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                                        Password {mode === "create" && <span className="text-red-500">*</span>}
-                                    </label>
-                                    <input
-                                        type="password"
-                                        name="password"
-                                        value={formData.password}
-                                        onChange={handleChange}
-                                        disabled={loading}
-                                        placeholder={mode === "create" ? "Set password" : "Leave blank to keep unchanged"}
-                                        className={`w-full rounded-lg border ${errors.password ? 'border-red-300 focus:ring-red-500' : 'border-slate-300 focus:ring-indigo-500'} px-4 py-2.5 outline-none focus:ring-2 focus:border-transparent transition-all bg-white text-slate-800 placeholder:text-slate-400 disabled:bg-slate-100 disabled:cursor-not-allowed`}
-                                    />
-                                    {errors.password && <p className="text-red-500 text-xs mt-1">{errors.password}</p>}
-                                </div>
+                                {mode === "create" && (
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                                            Password <span className="text-red-500">*</span>
+                                        </label>
+                                        <input
+                                            type="password"
+                                            name="password"
+                                            value={formData.password}
+                                            onChange={handleChange}
+                                            disabled={loading}
+                                            placeholder="Set password"
+                                            className={`w-full rounded-lg border ${errors.password ? 'border-red-300 focus:ring-red-500' : 'border-slate-300 focus:ring-indigo-500'} px-4 py-2.5 outline-none focus:ring-2 focus:border-transparent transition-all bg-white text-slate-800 placeholder:text-slate-400 disabled:bg-slate-100 disabled:cursor-not-allowed`}
+                                        />
+                                        {errors.password && <p className="text-red-500 text-xs mt-1">{errors.password}</p>}
+                                    </div>
+                                )}
 
                                 <div>
                                     <label className="block text-sm font-medium text-slate-700 mb-1.5">
@@ -351,7 +448,7 @@ export default function StaffForm({ mode, initialData, onSuccess, onError }: Sta
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                                 <div>
                                     <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                                        Designation
+                                        Designation <span className="text-red-500">*</span>
                                     </label>
                                     <input
                                         type="text"
@@ -382,7 +479,7 @@ export default function StaffForm({ mode, initialData, onSuccess, onError }: Sta
 
                                 <div>
                                     <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                                        Joining Date
+                                        Joining Date <span className="text-red-500">*</span>
                                     </label>
                                     <input
                                         type="date"
@@ -390,8 +487,9 @@ export default function StaffForm({ mode, initialData, onSuccess, onError }: Sta
                                         value={formData.joiningDate}
                                         onChange={handleChange}
                                         disabled={loading}
-                                        className="w-full rounded-lg border border-slate-300 px-4 py-2.5 outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all bg-white text-slate-800 disabled:bg-slate-100 disabled:cursor-not-allowed"
+                                        className={`w-full rounded-lg border ${errors.joiningDate ? 'border-red-300 focus:ring-red-500' : 'border-slate-300 focus:ring-indigo-500'} px-4 py-2.5 outline-none focus:ring-2 focus:border-transparent transition-all bg-white text-slate-800 disabled:bg-slate-100 disabled:cursor-not-allowed`}
                                     />
+                                    {errors.joiningDate && <p className="text-red-500 text-xs mt-1">{errors.joiningDate}</p>}
                                 </div>
 
                                 <div>

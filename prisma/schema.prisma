@@ -55,9 +55,9 @@ model Product {
   stock       Int
   description String
   status      String @default("active")
-
+  gst          Float @default(18)
   images String[]
-
+   invoiceItems InvoiceItem[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -68,7 +68,7 @@ model Staff {
   fullName   String
   employeeId String @unique
 
-  phone          String  @unique
+  phone          String
   alternatePhone String?
 
   email String? @unique
@@ -89,8 +89,8 @@ model Staff {
 
   password String
 
-  aadhaarNumber String? @unique
-  panNumber     String? @unique
+  aadhaarNumber String?
+  panNumber     String?
 
   profileImage String?
 
@@ -142,11 +142,67 @@ model Invoice {
   customer   Customer @relation(fields: [customerId], references: [id])
 
   staffId String
-  staff   Staff  @relation(fields: [staffId], references: [id])
+  staff   Staff @relation(fields: [staffId], references: [id])
 
-  totalAmount Float
+  subtotal    Float
   gstAmount   Float
+  discount    Float @default(0)
   finalAmount Float
 
+  paymentMethod PaymentMethod
+  paymentStatus PaymentStatus @default(PAID)
+
+  status InvoiceStatus @default(COMPLETED)
+
+  items InvoiceItem[]
+
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([invoiceNumber])
+  @@index([customerId])
+  @@index([staffId])
+}
+
+
+model InvoiceItem {
+  id String @id @default(cuid())
+
+  invoiceId String
+  invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+
+  productName String
+
+  quantity Int
+
+  price Float
+
+  gst Float
+
+  total Float
+
+  createdAt DateTime @default(now())
+
+  @@index([invoiceId])
+  @@index([productId])
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  UPI
+}
+enum PaymentStatus {
+  PAID
+  PENDING
+  FAILED
+}
+
+enum InvoiceStatus {
+  COMPLETED
+  CANCELLED
+  REFUNDED
 }

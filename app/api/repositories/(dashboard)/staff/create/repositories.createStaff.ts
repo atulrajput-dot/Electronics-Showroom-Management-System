@@ -3,7 +3,7 @@ import prisma from "@/app/lib/prisma";
 import {
   Gender,
   StaffStatus
-} from "@/app/generated/prisma";
+} from "@/app/generated/prisma/enums";
 
 interface Staff {
   fullName: string;

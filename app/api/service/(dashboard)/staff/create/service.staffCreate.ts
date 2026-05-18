@@ -58,36 +58,20 @@ async () => {
 export const createStaffService =
 async (data: Staff) => {
 
-
   const existingStaff =
     await prisma.staff.findFirst({
       where: {
-        OR: [
-          {
-            email: data.email,
-          },
-
-          {
-            phone: data.phone,
-          },
-
-          {
-            aadhaarNumber:
-              data.aadhaarNumber,
-          },
-
-          {
-            panNumber:
-              data.panNumber,
-          },
-        ],
+        email: data.email,
+      },
+      select: {
+        id: true,
       },
     });
 
   if (existingStaff) {
 
     throw new Error(
-      "Staff already exists"
+      "A staff member with this email already exists"
     );
   }
 

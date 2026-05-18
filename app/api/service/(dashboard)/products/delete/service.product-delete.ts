@@ -29,7 +29,7 @@ export const productDeleteService = async (productIds: string[])=>
 
     if(!productIds || productIds.length === 0){
         throw new Error("No product ids provided")
-    }
+    } 
 
     const products = await getProductsForDeleteRepository(productIds);
 

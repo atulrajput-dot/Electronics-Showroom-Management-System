@@ -307,7 +307,7 @@ export default function ProductsPage() {
      
                     <td className={`${P}`}>
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0">
+                        <div className="w-9 h-9 rounded-lg overflow-hidden bg-gray-100 shrink-0">
                           {product.images && product.images.length > 0 ? (
                             <Image
                               src={product.images[0]}
@@ -339,8 +339,6 @@ export default function ProductsPage() {
                         {product.category || "-"}
                       </span>
                     </td>
-
-           
                     <td className={`${P} text-right text-sm font-semibold text-gray-900 whitespace-nowrap`}>
                       ₹{product.price.toLocaleString("en-IN")}
                     </td>
