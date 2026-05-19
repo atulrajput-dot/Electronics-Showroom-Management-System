@@ -1,5 +1,6 @@
-import prisma from "@/app/lib/prisma"
-import { Prisma } from "@/app/generated/prisma/client";
+import { prisma } from "@/app/lib/prisma";
+import { Prisma } from "@prisma/client";
+
 
 export const getUsersRepositories = async (
   skip: number,

@@ -1,6 +1,6 @@
-import { Gender, StaffStatus } from "@/app/generated/prisma/enums";
-import { Prisma } from "@/app/generated/prisma/client";
-import prisma from "@/app/lib/prisma";
+import { prisma } from "@/app/lib/prisma";
+import { Gender, Prisma, StaffStatus } from "@prisma/client";
+
 
 export interface StaffData {
   fullName?: string;

@@ -1,5 +1,6 @@
-import { Prisma } from "@/app/generated/prisma/client";
-import prisma from "@/app/lib/prisma";
+import { prisma } from "@/app/lib/prisma";
+import { Prisma } from "@prisma/client";
+
 
 export const getStaffRepositories = async (
   skip: number,
@@ -8,7 +9,7 @@ export const getStaffRepositories = async (
 ) => {
 
   const [staff, total] = await prisma.$transaction([
-    
+
     prisma.staff.findMany({
       where,
       skip,

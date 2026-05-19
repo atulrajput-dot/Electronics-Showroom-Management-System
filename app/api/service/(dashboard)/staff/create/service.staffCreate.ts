@@ -1,10 +1,9 @@
 import bcrypt from "bcrypt";
-import prisma from "@/app/lib/prisma";
+;
 import { createStaffRepo } from "@/app/api/repositories/(dashboard)/staff/create/repositories.createStaff";
-import {
-  Gender,
-  StaffStatus,
-} from "@/app/generated/prisma/enums";
+import { Gender, StaffStatus } from "@prisma/client";
+import { prisma } from "@/app/lib/prisma";
+
 
 interface Staff {
   fullName: string;

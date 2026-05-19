@@ -1,4 +1,5 @@
-import prisma from "@/app/lib/prisma"
+import { prisma } from "@/app/lib/prisma";
+
 export const getStaffForDelete = async (staffIds: string[]) => {
 
     return prisma.staff.findMany(

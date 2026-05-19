@@ -1,6 +1,7 @@
 import { updatedStaffService } from "@/app/api/service/(dashboard)/staff/edit/service.updateStaff"
-import { Prisma } from "@/app/generated/prisma/client";
+
 import { updateStaffSchema } from "@/app/api/middleware/(validators)/staff.validation";
+import { Prisma } from "@prisma/client";
 
 export const staffUpdateController = async (id: string, data: unknown) => {
 

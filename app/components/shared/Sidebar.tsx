@@ -13,6 +13,7 @@ import {
   User,
   StarOff,
   UserCog,
+  Receipt,
 } from "lucide-react";
 
 const sidebarItems = [
@@ -35,6 +36,11 @@ const sidebarItems = [
     title: "Staff",
     href: "/staff",
     icon: UserCog,
+  },
+   {
+    title: "Billing",
+    href: "/billing",
+    icon: Receipt,
   },
   {
     title: "Settings",

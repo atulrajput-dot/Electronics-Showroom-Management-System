@@ -372,7 +372,7 @@ export default function ProductsPage() {
             </table>
           </div>
 
-          {/* Pagination */}
+      
           <div className="flex items-center justify-between mt-6">
             <p className="text-sm text-gray-500">Page {page} of {totalPages}</p>
             <div className="flex items-center gap-2">
@@ -386,6 +386,8 @@ export default function ProductsPage() {
               <button
                 onClick={() => handlePageChange(page + 1)}
                 disabled={page === totalPages}
+                datatype="number"
+            
                 className="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 disabled:opacity-50 hover:bg-gray-50 transition-colors"
               >
                 Next

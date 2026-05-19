@@ -1,6 +1,7 @@
 import { createStaffSchema } from "@/app/api/middleware/(validators)/staff.validation";
 import { createStaffService } from "@/app/api/service/(dashboard)/staff/create/service.staffCreate";
-import { Prisma } from "@/app/generated/prisma/client";
+import { Prisma } from "@prisma/client";
+
 import { NextRequest, NextResponse } from "next/server";
 
 export const createStaffController =

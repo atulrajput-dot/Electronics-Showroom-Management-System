@@ -1,6 +1,7 @@
 
 import { productUpdateService } from "@/app/api/service/(dashboard)/products/update/service.updateProduct";
-import { Prisma } from "@/app/generated/prisma/client";
+import prisma from "@/app/lib/prisma";
+
 
 export const productUpdateController = async (
   id: string,
@@ -40,18 +41,7 @@ export const productUpdateController = async (
     }
 
    
-    if (error instanceof Prisma.PrismaClientKnownRequestError) {
-
-      return Response.json(
-        {
-          success: false,
-          message: "Database error occurred",
-        },
-        {
-          status: 500,
-        }
-      );
-    }
+  
 
 
     return Response.json(

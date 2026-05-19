@@ -1,5 +1,5 @@
 import { getUsersRepositories } from "@/app/api/repositories/(dashboard)/user/get/repositories.getUsers";
-import { Prisma, Role } from "@/app/generated/prisma/client";
+import { Prisma, Role } from "@prisma/client";
 
 export interface GetUsersQuery {
     page?: string | null;
