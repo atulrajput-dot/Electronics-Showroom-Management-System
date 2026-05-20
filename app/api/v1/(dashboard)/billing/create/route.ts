@@ -1,44 +1,50 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+
+import { createInvoiceSchema } from '@/app/api/middleware/(validators)/invoice.validation';
+import { invoiceCreateController } from '@/app/api/controller/(dashboard)/billing/controller.invoice-create';
+
+
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
 
-    const {
-      invoiceId,
-      customerDetails,
-      products,
-      paymentDetails,
-      subtotal,
-      totalGST,
-      finalAmount,
-      createdAt,
-    } = body;
+    const validatedData =
+      createInvoiceSchema.parse(body);
 
-
-    if (!invoiceId || !customerDetails || !products) {
-      return NextResponse.json(
-        { error: 'Missing required fields' },
-        { status: 400 }
-      );
-    }
-
-
-    console.log('INVOICE SAVED:', body);
+    const invoice =
+      await invoiceCreateController(validatedData);
 
     return NextResponse.json(
       {
         success: true,
         message: 'Invoice created successfully',
-        invoiceId,
+        data: invoice,
       },
       { status: 201 }
     );
-  } catch (error) {
+  } catch (error: any) {
     console.error(error);
 
+    if (error?.issues) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Validation failed',
+          errors: error.issues,
+        },
+        { status: 400 }
+      );
+    }
+
+    const errorMessage = error?.message || 'Internal server error';
+
     return NextResponse.json(
-      { error: 'Internal Server Error' },
+      {
+        success: false,
+        message: errorMessage,
+      },
       { status: 500 }
     );
   }

@@ -191,8 +191,10 @@ model InvoiceItem {
 
 enum PaymentMethod {
   CASH
-  CARD
+  CREDIT_CARD
+  DEBIT_CARD
   UPI
+  NET_BANKING
 }
 enum PaymentStatus {
   PAID

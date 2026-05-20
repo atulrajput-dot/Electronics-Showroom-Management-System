@@ -26,7 +26,24 @@ export interface Customer {
 
 export interface PaymentDetails {
   staff: string;
-  paymentMethod: string;
+
+  paymentMethod:
+    | 'CASH'
+    | 'CREDIT_CARD'
+    | 'DEBIT_CARD'
+    | 'UPI'
+    | 'NET_BANKING';
+
+  paymentStatus:
+    | 'PAID'
+    | 'PENDING'
+    | 'FAILED';
+
+  invoiceStatus:
+    | 'COMPLETED'
+    | 'CANCELLED'
+    | 'REFUNDED';
+
   discount: number;
 }
 

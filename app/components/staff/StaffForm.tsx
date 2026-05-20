@@ -6,58 +6,58 @@ import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 
 interface StaffFormProps {
-  mode: "create" | "edit";
+    mode: "create" | "edit";
 
-  initialData?: {
-    id?: string;
-    fullName?: string;
-    employeeId?: string;
-    phone?: string;
-    alternatePhone?: string | null;
-    email?: string | null;
+    initialData?: {
+        id?: string;
+        fullName?: string;
+        employeeId?: string;
+        phone?: string;
+        alternatePhone?: string | null;
+        email?: string | null;
 
-    password?: string;
+        password?: string;
 
-    gender?: string | null;
-    designation?: string;
-    department?: string | null;
-    joiningDate?: string;
-    salary?: number | null;
-    address?: string | null;
-    city?: string | null;
-    state?: string | null;
-    pincode?: string | null;
-    aadhaarNumber?: string | null;
-    panNumber?: string | null;
-    profileImage?: string | null;
-    status?: string;
-  };
+        gender?: string | null;
+        designation?: string;
+        department?: string | null;
+        joiningDate?: string;
+        salary?: number | null;
+        address?: string | null;
+        city?: string | null;
+        state?: string | null;
+        pincode?: string | null;
+        aadhaarNumber?: string | null;
+        panNumber?: string | null;
+        profileImage?: string | null;
+        status?: string;
+    };
 
-  onSuccess?: () => void;
-  onError?: (error: string) => void;
+    onSuccess?: () => void;
+    onError?: (error: string) => void;
 }
 
 interface EmployeeData {
-  id?: string;
-  fullName: string;
-  employeeId?: string;
-  phone: string;
-  alternatePhone?: string;
-  email: string;
-  password?: string;
-  gender?: string;
-  designation: string;
-  department?: string;
-  joiningDate: string;
-  salary?: number | string;
-  address?: string;
-  city?: string;
-  state?: string;
-  pincode?: string;
-  aadhaarNumber?: string;
-  panNumber?: string;
-  profileImage?: string;
-  status?: string;
+    id?: string;
+    fullName: string;
+    employeeId?: string;
+    phone: string;
+    alternatePhone?: string;
+    email: string;
+    password?: string;
+    gender?: string;
+    designation: string;
+    department?: string;
+    joiningDate: string;
+    salary?: number | string;
+    address?: string;
+    city?: string;
+    state?: string;
+    pincode?: string;
+    aadhaarNumber?: string;
+    panNumber?: string;
+    profileImage?: string;
+    status?: string;
 }
 
 interface FormErrors {
@@ -174,7 +174,7 @@ export default function StaffForm({ mode, initialData, onSuccess, onError }: Sta
         if (name === 'employeeId' || (mode === 'edit' && name === 'password')) {
             return;
         }
-        
+
         setFormData(prev => ({ ...prev, [name]: value }));
 
         const error = validateField(name, value);
@@ -195,7 +195,7 @@ export default function StaffForm({ mode, initialData, onSuccess, onError }: Sta
 
         if (Object.keys(newErrors).length === 0) {
             setLoading(true);
-            
+
             try {
                 // Prepare data for API
                 const submitData: StaffSubmitData = {
@@ -289,21 +289,23 @@ export default function StaffForm({ mode, initialData, onSuccess, onError }: Sta
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-slate-100 to-slate-200 py-8 px-4">
-            <div className="max-w-5xl mx-auto">
-                {/* Header Card */}
-                <div className="bg-gradient-to-r from-slate-800 to-slate-900 rounded-2xl shadow-xl mb-8 p-6">
+        <div className="w-full bg-linear-to-br from-slate-100 to-slate-200 py-6 px-6">
+            <div className="w-full">
+
+                <div className="bg-linear-to-r from-slate-800 to-slate-900 rounded-2xl shadow-xl mb-8 p-6">
                     <div className="flex items-center gap-4">
                         <div className="p-3 bg-indigo-500/20 rounded-xl">
-                            <svg className="w-8 h-8 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                             </svg>
                         </div>
+
                         <div>
-                            <h1 className="text-2xl md:text-3xl font-bold text-black">
+                            <h1 className="text-2xl md:text-3xl font-bold text-white">
                                 {mode === "create" ? "Add New Staff Member" : "Edit Staff Profile"}
                             </h1>
-                            <p className="text-black mt-1">
+
+                            <p className="text-slate-300 mt-1">
                                 {mode === "create"
                                     ? "Fill in the details to add a new team member"
                                     : "Update and manage staff information"}
@@ -312,10 +314,8 @@ export default function StaffForm({ mode, initialData, onSuccess, onError }: Sta
                     </div>
                 </div>
 
-                {/* Form Card */}
                 <div className="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
                     <form onSubmit={handleSubmit}>
-                        {/* Personal Section */}
                         <div className="p-6 border-b border-slate-100">
                             <div className="flex items-center gap-3 mb-6">
                                 <div className="p-2 bg-indigo-50 rounded-lg">

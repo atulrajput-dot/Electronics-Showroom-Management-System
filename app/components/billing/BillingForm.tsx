@@ -18,17 +18,24 @@ const BillingForm = () => {
   });
 
   const [products, setProducts] = useState<Product[]>([]);
-  const [paymentDetails, setPaymentDetails] = useState<PaymentDetails>({
-    staff: '',
-    paymentMethod: '',
-    discount: 0,
-  });
+  const [paymentDetails, setPaymentDetails] =
+    useState<PaymentDetails>({
+      staff: '',
+
+      paymentMethod: 'CASH',
+
+      paymentStatus: 'PAID',
+
+      invoiceStatus: 'COMPLETED',
+
+      discount: 0,
+    });
 
   const addProduct = (product: SearchProduct) => {
 
     const existingProduct = products.find(p => p.id === product.id);
     if (existingProduct) {
-   
+
       updateProduct(product.id, 'qty', existingProduct.qty + 1);
       return;
     }
@@ -51,7 +58,7 @@ const BillingForm = () => {
       prevProducts.map((product) => {
         if (product.id === id) {
           const updatedProduct = { ...product, [field]: value };
-     
+
           if (field === 'qty' || field === 'price' || field === 'gst') {
             const qty = field === 'qty' ? Number(value) : product.qty;
             const price = field === 'price' ? Number(value) : product.price;
@@ -81,63 +88,119 @@ const BillingForm = () => {
   };
 
 
-  const subtotal = useMemo(() => 
+  const subtotal = useMemo(() =>
     products.reduce((sum, product) => sum + product.qty * product.price, 0),
     [products]
   );
 
-  const totalGST = useMemo(() => 
+  const totalGST = useMemo(() =>
     products.reduce((sum, product) => sum + (product.qty * product.price * product.gst) / 100, 0),
     [products]
   );
 
-  const finalAmount = useMemo(() => 
+  const finalAmount = useMemo(() =>
     subtotal + totalGST - (paymentDetails.discount || 0),
     [subtotal, totalGST, paymentDetails.discount]
   );
 
   const handleCreateInvoice = async () => {
 
-    if (!customerDetails.name || !customerDetails.phone) {
+    if (
+      !customerDetails.name ||
+      !customerDetails.phone
+    ) {
       alert('Please add customer details');
+
       return;
     }
+
     if (products.length === 0) {
       alert('Please add at least one product');
+
       return;
     }
-    if (!paymentDetails.staff || !paymentDetails.paymentMethod) {
-      alert('Please select staff and payment method');
+
+    if (
+      !paymentDetails.staff ||
+      !paymentDetails.paymentMethod ||
+      !paymentDetails.paymentStatus ||
+      !paymentDetails.invoiceStatus
+    ) {
+      alert(
+        'Please complete payment details'
+      );
+
       return;
     }
 
     try {
-      const response = await fetch('/api/v1/billing/invoices', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          customerDetails,
-          products,
-          paymentDetails,
-          subtotal,
-          totalGST,
-          finalAmount,
-        }),
+
+      const response = await fetch(
+        '/api/v1/billing/invoices',
+        {
+          method: 'POST',
+
+          headers: {
+            'Content-Type':
+              'application/json',
+          },
+
+          body: JSON.stringify({
+            customerDetails,
+
+            products,
+
+            paymentDetails,
+
+            subtotal,
+
+            totalGST,
+
+            finalAmount,
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(
+          'Failed to create invoice'
+        );
+      }
+
+      await response.json();
+
+      alert(
+        'Invoice created successfully!'
+      );
+
+      setCustomerDetails({
+        name: '',
+        phone: '',
+        email: '',
+        address: '',
       });
 
-      if (!response.ok) throw new Error('Failed to create invoice');
-
-      const data = await response.json();
-      alert('Invoice created successfully!');
-      
-     
-      setCustomerDetails({ name: '', phone: '', email: '', address: '' });
       setProducts([]);
-      setPaymentDetails({ staff: '', paymentMethod: '', discount: 0 });
+
+      setPaymentDetails({
+        staff: '',
+
+        paymentMethod: 'CASH',
+
+        paymentStatus: 'PAID',
+
+        invoiceStatus: 'COMPLETED',
+
+        discount: 0,
+      });
+
     } catch (error) {
-      console.error('Error creating invoice:', error);
+
+      console.error(
+        'Error creating invoice:',
+        error
+      );
+
       alert('Failed to create invoice');
     }
   };
@@ -153,13 +216,13 @@ const BillingForm = () => {
 
   return (
     <div className="space-y-6">
-    
+
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
         <h1 className="text-2xl font-bold text-gray-800">Create Invoice</h1>
         <p className="text-sm text-gray-500 mt-1">Fill in the details to create a new invoice</p>
       </div>
 
- 
+
       <CustomerForm
         customerDetails={customerDetails}
         onUpdate={updateCustomerDetails}
@@ -178,7 +241,7 @@ const BillingForm = () => {
         onUpdate={updatePaymentDetails}
       />
 
-   
+
       {products.length > 0 && (
         <InvoiceSummary
           customer={customerDetails}
@@ -190,7 +253,7 @@ const BillingForm = () => {
         />
       )}
 
-  
+
       <DownloadInvoice
         onCreateInvoice={handleCreateInvoice}
         invoiceData={invoiceData}
