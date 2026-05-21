@@ -1,8 +1,5 @@
 
 import { productUpdateService } from "@/app/api/service/(dashboard)/products/update/service.updateProduct";
-import prisma from "@/app/lib/prisma";
-
-
 export const productUpdateController = async (
   id: string,
   data: any

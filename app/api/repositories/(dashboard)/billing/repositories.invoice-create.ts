@@ -23,14 +23,51 @@ export const invoiceCreateRepo = async (
       });
 
     if (!customer) {
-      customer = await tx.customer.create({
-        data: {
-          fullName: customerDetails.name,
-          phone: customerDetails.phone,
-          email: customerDetails.email,
-          address: customerDetails.address,
-        },
-      });
+      // Try to find by email if provided
+      if (customerDetails.email) {
+        customer = await tx.customer.findFirst({
+          where: {
+            email: customerDetails.email,
+          },
+        });
+      }
+
+      if (!customer) {
+        customer = await tx.customer.create({
+          data: {
+            fullName: customerDetails.name,
+            phone: customerDetails.phone,
+            email: customerDetails.email,
+            address: customerDetails.address,
+          },
+        });
+      } else {
+        // Update existing customer if found by email
+        customer = await tx.customer.update({
+          where: {
+            id: customer.id,
+          },
+          data: {
+            fullName: customerDetails.name,
+            phone: customerDetails.phone,
+            address: customerDetails.address,
+          },
+        });
+      }
+    } else {
+      // Update existing customer if found by phone
+      if (customerDetails.email || customerDetails.address || customerDetails.name) {
+        customer = await tx.customer.update({
+          where: {
+            id: customer.id,
+          },
+          data: {
+            fullName: customerDetails.name,
+            ...(customerDetails.email && { email: customerDetails.email }),
+            ...(customerDetails.address && { address: customerDetails.address }),
+          },
+        });
+      }
     }
 
 

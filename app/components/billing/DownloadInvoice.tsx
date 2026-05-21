@@ -29,13 +29,17 @@ interface InvoiceData {
 }
 
 interface DownloadInvoiceProps {
-  onCreateInvoice: () => void;
   invoiceData: InvoiceData;
+  isEditMode?: boolean;
+  invoiceId?: string;
+  onEditSuccess?: () => void;
 }
 
 const DownloadInvoice: React.FC<DownloadInvoiceProps> = ({
-  onCreateInvoice,
   invoiceData,
+  isEditMode = false,
+  invoiceId: parentInvoiceId = '',
+  onEditSuccess,
 }) => {
   const [isLoading, setIsLoading] = useState(false);
 
@@ -48,7 +52,7 @@ const DownloadInvoice: React.FC<DownloadInvoiceProps> = ({
   const [showEmailSuccess, setShowEmailSuccess] =
     useState(false);
 
-  const [invoiceId, setInvoiceId] =
+  const [generatedInvoiceId, setGeneratedInvoiceId] =
     useState<string | null>(null);
 
   const [emailTo] = useState(
@@ -57,7 +61,7 @@ const DownloadInvoice: React.FC<DownloadInvoiceProps> = ({
 
   const printRef = useRef<HTMLDivElement>(null);
 
-  const handleCreateInvoice = async () => {
+  const handleCreateOrUpdateInvoice = async () => {
     try {
       setIsLoading(true);
 
@@ -117,9 +121,11 @@ const DownloadInvoice: React.FC<DownloadInvoiceProps> = ({
         return;
       }
 
-      const tempId = `INV-${Date.now()
-        .toString()
-        .slice(-6)}`;
+      const tempId = isEditMode 
+        ? generatedInvoiceId || `INV-${Date.now().toString().slice(-6)}`
+        : `INV-${Date.now()
+          .toString()
+          .slice(-6)}`;
 
       const payload = {
         invoiceId: tempId,
@@ -141,35 +147,36 @@ const DownloadInvoice: React.FC<DownloadInvoiceProps> = ({
         createdAt: new Date().toISOString(),
       };
 
-      const res = await fetch(
-        '/api/v1/billing/create',
-        {
-          method: 'POST',
+      const url = isEditMode
+        ? `/api/v1/billing/edit/${parentInvoiceId}`
+        : '/api/v1/billing/create';
 
-          headers: {
-            'Content-Type': 'application/json',
-          },
+      const method = isEditMode ? 'PUT' : 'POST';
 
-          body: JSON.stringify(payload),
-        }
-      );
+      const res = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
 
       const data = await res.json();
 
       if (!res.ok) {
         throw new Error(
           data?.message ||
-            data?.error ||
-            'Invoice creation failed'
+          data?.error ||
+          `Invoice ${isEditMode ? 'update' : 'creation'} failed`
         );
       }
 
-      setInvoiceId(tempId);
-
-      onCreateInvoice();
+      setGeneratedInvoiceId(tempId);
 
       showToast(
-        'Invoice created successfully',
+        isEditMode
+          ? 'Invoice updated successfully'
+          : 'Invoice created successfully',
         'success'
       );
 
@@ -177,13 +184,16 @@ const DownloadInvoice: React.FC<DownloadInvoiceProps> = ({
 
       setTimeout(() => {
         setShowSuccess(false);
-      }, 3000);
+        if (isEditMode && onEditSuccess) {
+          onEditSuccess();
+        }
+      }, 2000);
     } catch (error: any) {
       console.error(error);
 
       showToast(
         error.message ||
-          'Failed to create invoice',
+        `Failed to ${isEditMode ? 'update' : 'create'} invoice`,
         'error'
       );
     } finally {
@@ -251,8 +261,8 @@ const DownloadInvoice: React.FC<DownloadInvoiceProps> = ({
             finalAmount:
               invoiceData.finalAmount,
           }}
-          invoiceId={
-            invoiceId ||
+          generatedInvoiceId={
+            generatedInvoiceId ||
             `INV-${Date.now()}`
           }
         />
@@ -272,9 +282,8 @@ const DownloadInvoice: React.FC<DownloadInvoiceProps> = ({
 
       link.href = url;
 
-      link.download = `invoice-${
-        invoiceId || 'draft'
-      }.pdf`;
+      link.download = `invoice-${generatedInvoiceId || 'draft'
+        }.pdf`;
 
       link.click();
 
@@ -300,7 +309,7 @@ const DownloadInvoice: React.FC<DownloadInvoiceProps> = ({
       <html>
         <head>
           <title>
-            Invoice ${invoiceId || 'draft'}
+            Invoice ${generatedInvoiceId || 'draft'}
           </title>
 
           <meta charset="utf-8" />
@@ -465,41 +474,36 @@ const DownloadInvoice: React.FC<DownloadInvoiceProps> = ({
               <div class="customer-info">
                 <p>
                   <strong>Name:</strong>
-                  ${
-                    invoiceData.customerDetails
-                      .name
-                  }
+                  ${invoiceData.customerDetails
+        .name
+      }
                 </p>
 
                 <p>
                   <strong>Phone:</strong>
-                  ${
-                    invoiceData.customerDetails
-                      .phone
-                  }
+                  ${invoiceData.customerDetails
+        .phone
+      }
                 </p>
 
                 <p>
                   <strong>Email:</strong>
-                  ${
-                    invoiceData.customerDetails
-                      .email || '-'
-                  }
+                  ${invoiceData.customerDetails
+        .email || '-'
+      }
                 </p>
 
                 <p>
                   <strong>Address:</strong>
-                  ${
-                    invoiceData.customerDetails
-                      .address || '-'
-                  }
+                  ${invoiceData.customerDetails
+        .address || '-'
+      }
                 </p>
 
                 <p>
                   <strong>Invoice ID:</strong>
-                  ${
-                    invoiceId || 'Draft'
-                  }
+                  ${generatedInvoiceId || 'Draft'
+      }
                 </p>
 
                 <p>
@@ -522,8 +526,8 @@ const DownloadInvoice: React.FC<DownloadInvoiceProps> = ({
 
               <tbody>
                 ${invoiceData.products
-                  .map(
-                    (p) => `
+        .map(
+          (p) => `
                     <tr>
                       <td>${p.name}</td>
 
@@ -540,8 +544,8 @@ const DownloadInvoice: React.FC<DownloadInvoiceProps> = ({
                       </td>
                     </tr>
                   `
-                  )
-                  .join('')}
+        )
+        .join('')}
               </tbody>
             </table>
 
@@ -557,17 +561,16 @@ const DownloadInvoice: React.FC<DownloadInvoiceProps> = ({
                 ₹${invoiceData.totalGST.toLocaleString()}
               </div>
 
-              ${
-                invoiceData.paymentDetails
-                  .discount > 0
-                  ? `
+              ${invoiceData.paymentDetails
+        .discount > 0
+        ? `
                 <div class="summary-row">
                   <strong>Discount:</strong>
                   ₹${invoiceData.paymentDetails.discount.toLocaleString()}
                 </div>
               `
-                  : ''
-              }
+        : ''
+      }
 
               <div class="total-row">
                 <strong>Total Amount:</strong>
@@ -584,34 +587,30 @@ const DownloadInvoice: React.FC<DownloadInvoiceProps> = ({
 
               <p>
                 <strong>Staff:</strong>
-                ${
-                  invoiceData.paymentDetails
-                    .staff
-                }
+                ${invoiceData.paymentDetails
+        .staff
+      }
               </p>
 
               <p>
                 <strong>Payment Method:</strong>
-                ${
-                  invoiceData.paymentDetails
-                    .paymentMethod
-                }
+                ${invoiceData.paymentDetails
+        .paymentMethod
+      }
               </p>
 
               <p>
                 <strong>Payment Status:</strong>
-                ${
-                  invoiceData.paymentDetails
-                    .paymentStatus
-                }
+                ${invoiceData.paymentDetails
+        .paymentStatus
+      }
               </p>
 
               <p>
                 <strong>Invoice Status:</strong>
-                ${
-                  invoiceData.paymentDetails
-                    .invoiceStatus
-                }
+                ${invoiceData.paymentDetails
+        .invoiceStatus
+      }
               </p>
 
               <p>
@@ -682,7 +681,7 @@ const DownloadInvoice: React.FC<DownloadInvoiceProps> = ({
       const blob = await pdf(
         <InvoicePDFDocument
           invoiceData={invoiceData}
-          invoiceId={invoiceId}
+          generatedInvoiceId={generatedInvoiceId}
         />
       ).toBlob();
 
@@ -714,7 +713,7 @@ const DownloadInvoice: React.FC<DownloadInvoiceProps> = ({
           },
 
           body: JSON.stringify({
-            invoiceId,
+            generatedInvoiceId,
 
             customerEmail: email,
 
@@ -730,8 +729,8 @@ const DownloadInvoice: React.FC<DownloadInvoiceProps> = ({
       if (!res.ok) {
         throw new Error(
           data?.message ||
-            data?.error ||
-            'Email failed'
+          data?.error ||
+          'Email failed'
         );
       }
 
@@ -775,24 +774,24 @@ const DownloadInvoice: React.FC<DownloadInvoiceProps> = ({
           <div className="flex gap-3 flex-wrap">
 
             <button
-              onClick={handleCreateInvoice}
+              onClick={handleCreateOrUpdateInvoice}
               disabled={isLoading}
               className="px-5 py-2.5 bg-green-600 text-white font-medium rounded-lg hover:bg-green-700 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-sm"
             >
               {isLoading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Creating...
+                  {isEditMode ? 'Updating...' : 'Creating...'}
                 </>
               ) : showSuccess ? (
                 <>
                   <CheckCircle className="w-4 h-4" />
-                  Created!
+                  {isEditMode ? 'Updated!' : 'Created!'}
                 </>
               ) : (
                 <>
                   <FileText className="w-4 h-4" />
-                  Create Invoice
+                  {isEditMode ? 'Update Invoice' : 'Create Invoice'}
                 </>
               )}
             </button>
@@ -832,40 +831,6 @@ const DownloadInvoice: React.FC<DownloadInvoiceProps> = ({
             </button>
           </div>
         </div>
-
-        {showSuccess && (
-          <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg flex items-center gap-2">
-            <CheckCircle className="h-5 w-5 text-green-600" />
-
-            <div>
-              <p className="text-sm font-medium text-green-800">
-                Invoice created successfully!
-              </p>
-
-              <p className="text-xs text-green-600">
-                Invoice #{invoiceId} has
-                been created.
-              </p>
-            </div>
-          </div>
-        )}
-
-        {showEmailSuccess && (
-          <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg flex items-center gap-2">
-            <CheckCircle className="h-5 w-5 text-green-600" />
-
-            <div>
-              <p className="text-sm font-medium text-green-800">
-                Email sent successfully!
-              </p>
-
-              <p className="text-xs text-green-600">
-                Invoice has been sent to{' '}
-                {emailTo}
-              </p>
-            </div>
-          </div>
-        )}
       </div>
     </>
   );

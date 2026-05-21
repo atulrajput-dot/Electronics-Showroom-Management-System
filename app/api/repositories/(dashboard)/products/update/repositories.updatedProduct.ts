@@ -1,6 +1,7 @@
 import { prisma } from "@/app/lib/prisma";
 
 
+
 export interface ProductData {
   name: string;
   description: string;

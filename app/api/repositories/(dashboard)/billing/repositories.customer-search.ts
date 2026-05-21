@@ -1,7 +1,4 @@
 import { prisma } from "@/app/lib/prisma";
-
-
-
 export const searchCustomersRepository =
     async (phone: string) => {
 

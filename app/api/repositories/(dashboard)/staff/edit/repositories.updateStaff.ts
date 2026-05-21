@@ -2,6 +2,7 @@ import { prisma } from "@/app/lib/prisma";
 import { Gender, Prisma, StaffStatus } from "@prisma/client";
 
 
+
 export interface StaffData {
   fullName?: string;
   employeeId?: string;

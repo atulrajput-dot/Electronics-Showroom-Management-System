@@ -21,6 +21,7 @@ interface StaffRecord {
   profileImage?: string | null;
 }
 
+
 const formatDate = (date: string | null) => {
   if (!date) return "—";
   return new Intl.DateTimeFormat("en-IN", {

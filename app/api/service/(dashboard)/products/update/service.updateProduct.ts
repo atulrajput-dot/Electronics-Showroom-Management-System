@@ -1,8 +1,9 @@
-import prisma from "@/app/lib/prisma";
+
 import { ProductData, productUpdatedRepository } from "@/app/api/repositories/(dashboard)/products/update/repositories.updatedProduct";
 import { validateProduct } from "@/app/api/middleware/(validators)/product.validator";
 import fs from "fs";
 import path from "path";
+import { prisma } from "@/app/lib/prisma";
 
 interface ProductUpdateData extends ProductData {
   existingImages?: string[];

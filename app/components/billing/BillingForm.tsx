@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import CustomerForm from './CustomerForm';
 import ProductSearch from './ProductSearch';
 import InvoiceTable from './InvoiceTable';
@@ -8,28 +9,77 @@ import PaymentSection from './PaymentSection';
 import InvoiceSummary from './InvoiceSummary';
 import DownloadInvoice from './DownloadInvoice';
 import { CustomerDetails, PaymentDetails, Product, SearchProduct } from '@/app/types/billing';
+import { showToast } from '../ui/toast';
+import { Loader2 } from 'lucide-react';
 
-const BillingForm = () => {
+interface BillingFormProps {
+  invoiceId?: string;
+  initialData?: any;
+}
+
+const BillingForm: React.FC<BillingFormProps> = ({ invoiceId, initialData }) => {
+  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(!!invoiceId && !initialData);
+  const isEditMode = !!invoiceId;
   const [customerDetails, setCustomerDetails] = useState<CustomerDetails>({
-    name: '',
-    phone: '',
-    email: '',
-    address: '',
+    id: initialData?.customer?.id,
+    name: initialData?.customer?.fullName || '',
+    phone: initialData?.customer?.phone || '',
+    email: initialData?.customer?.email || '',
+    address: initialData?.customer?.address || '',
   });
 
-  const [products, setProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState<Product[]>(
+    initialData?.items?.map((item: any) => ({
+      id: item.product?.id || item.productId,
+      name: item.productName,
+      qty: item.quantity,
+      price: item.price,
+      gst: item.gst,
+      total: item.total,
+      images: item.product?.images,
+    })) || []
+  );
+
   const [paymentDetails, setPaymentDetails] =
     useState<PaymentDetails>({
-      staff: '',
-
-      paymentMethod: 'CASH',
-
-      paymentStatus: 'PAID',
-
-      invoiceStatus: 'COMPLETED',
-
-      discount: 0,
+      staff: initialData?.staff?.fullName || '',
+      paymentMethod: initialData?.paymentMethod || 'CASH',
+      paymentStatus: initialData?.paymentStatus || 'PAID',
+      invoiceStatus: initialData?.status || 'COMPLETED',
+      discount: initialData?.discount || 0,
     });
+
+  // Load initial data if provided
+  useEffect(() => {
+    if (initialData && !isLoading) {
+      setCustomerDetails({
+        id: initialData?.customer?.id,
+        name: initialData?.customer?.fullName || '',
+        phone: initialData?.customer?.phone || '',
+        email: initialData?.customer?.email || '',
+        address: initialData?.customer?.address || '',
+      });
+      setProducts(
+        initialData?.items?.map((item: any) => ({
+          id: item.product?.id || item.productId,
+          name: item.productName,
+          qty: item.quantity,
+          price: item.price,
+          gst: item.gst,
+          total: item.total,
+          images: item.product?.images,
+        })) || []
+      );
+      setPaymentDetails({
+        staff: initialData?.staff?.fullName || '',
+        paymentMethod: initialData?.paymentMethod || 'CASH',
+        paymentStatus: initialData?.paymentStatus || 'PAID',
+        invoiceStatus: initialData?.status || 'COMPLETED',
+        discount: initialData?.discount || 0,
+      });
+    }
+  }, [initialData, isLoading]);
 
   const addProduct = (product: SearchProduct) => {
 
@@ -103,107 +153,7 @@ const BillingForm = () => {
     [subtotal, totalGST, paymentDetails.discount]
   );
 
-  const handleCreateInvoice = async () => {
 
-    if (
-      !customerDetails.name ||
-      !customerDetails.phone
-    ) {
-      alert('Please add customer details');
-
-      return;
-    }
-
-    if (products.length === 0) {
-      alert('Please add at least one product');
-
-      return;
-    }
-
-    if (
-      !paymentDetails.staff ||
-      !paymentDetails.paymentMethod ||
-      !paymentDetails.paymentStatus ||
-      !paymentDetails.invoiceStatus
-    ) {
-      alert(
-        'Please complete payment details'
-      );
-
-      return;
-    }
-
-    try {
-
-      const response = await fetch(
-        '/api/v1/billing/invoices',
-        {
-          method: 'POST',
-
-          headers: {
-            'Content-Type':
-              'application/json',
-          },
-
-          body: JSON.stringify({
-            customerDetails,
-
-            products,
-
-            paymentDetails,
-
-            subtotal,
-
-            totalGST,
-
-            finalAmount,
-          }),
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error(
-          'Failed to create invoice'
-        );
-      }
-
-      await response.json();
-
-      alert(
-        'Invoice created successfully!'
-      );
-
-      setCustomerDetails({
-        name: '',
-        phone: '',
-        email: '',
-        address: '',
-      });
-
-      setProducts([]);
-
-      setPaymentDetails({
-        staff: '',
-
-        paymentMethod: 'CASH',
-
-        paymentStatus: 'PAID',
-
-        invoiceStatus: 'COMPLETED',
-
-        discount: 0,
-      });
-
-    } catch (error) {
-
-      console.error(
-        'Error creating invoice:',
-        error
-      );
-
-      alert('Failed to create invoice');
-    }
-  };
 
   const invoiceData = {
     customerDetails,
@@ -214,12 +164,31 @@ const BillingForm = () => {
     finalAmount,
   };
 
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="flex items-center gap-3 px-5 py-3 rounded-xl bg-white shadow-lg border border-gray-200">
+          <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
+          <span className="text-sm font-medium text-black">
+            Loading invoice details...
+          </span>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
 
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-        <h1 className="text-2xl font-bold text-gray-800">Create Invoice</h1>
-        <p className="text-sm text-gray-500 mt-1">Fill in the details to create a new invoice</p>
+        <h1 className="text-2xl font-bold text-gray-800">
+          {isEditMode ? 'Edit Invoice' : 'Create Invoice'}
+        </h1>
+        <p className="text-sm text-gray-500 mt-1">
+          {isEditMode 
+            ? 'Update the invoice details below' 
+            : 'Fill in the details to create a new invoice'}
+        </p>
       </div>
 
 
@@ -255,8 +224,12 @@ const BillingForm = () => {
 
 
       <DownloadInvoice
-        onCreateInvoice={handleCreateInvoice}
         invoiceData={invoiceData}
+        isEditMode={isEditMode}
+        invoiceId={invoiceId}
+        onEditSuccess={() => {
+          router.push('/billing');
+        }}
       />
     </div>
   );

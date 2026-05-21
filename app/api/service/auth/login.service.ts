@@ -1,9 +1,9 @@
 import bcrypt from "bcrypt";
 import { loginRepository } from "../../repositories/auth/login.repositories";
 
-import prisma from "@/app/lib/prisma";
 import { generateAccessToken } from "../../utils/generateAccessToken";
 import { generateRefreshToken } from "../../utils/generateRefreshToken";
+import { prisma } from "@/app/lib/prisma";
 
 
 interface LoginData {
